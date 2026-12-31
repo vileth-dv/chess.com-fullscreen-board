@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "Fullscreen Board for Chess.com",
+  "version": "1.5",
+  "description": "Full screen chess.com board with clocks, Resign, New Game and Game Review. Unofficial.",
+  "icons": { "128": "icon.png" },
+  "content_scripts": [
+    {
+      "matches": ["https://www.chess.com/*"],
+      "js": ["board.js"],
+      "css": ["board.css"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    }
+  ]
+}

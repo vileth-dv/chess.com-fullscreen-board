@@ -1,0 +1,110 @@
+/* Everything below only applies while the full screen board is on. */
+html[data-fsb], html[data-fsb] body { overflow: hidden !important; }
+
+/* Stop parent boxes from trapping the board. */
+html[data-fsb] [data-fsb-up] {
+  transform: none !important; filter: none !important; contain: none !important;
+  perspective: none !important; will-change: auto !important; overflow: visible !important;
+  z-index: auto !important;
+}
+
+/* The board: a square as tall as the screen, widened by --fsb-k. */
+html[data-fsb] [data-fsb-board] {
+  position: fixed !important; top: 0 !important; left: var(--fsb-x) !important; right: auto !important; bottom: auto !important;
+  width: var(--fsb-s) !important; height: var(--fsb-s) !important;
+  min-width: 0 !important; min-height: 0 !important; max-width: none !important; max-height: none !important;
+  margin: 0 !important; border-radius: 0 !important; z-index: 90 !important;
+  transform-origin: 0 0 !important; transform: scaleX(var(--fsb-k)) !important; transition: none !important;
+}
+html[data-fsb] #fsb-back { display: block; }
+#fsb-back { display: none; position: fixed; inset: 0; background: #000; z-index: 89; }
+
+/* Keep pieces in their normal shape on the widened squares. */
+html[data-fsb="wide"] [data-fsb-board] .piece,
+html[data-fsb="wide"] [data-fsb-board] .promotion-piece {
+  background-size: calc(100% / var(--fsb-k)) 100% !important;
+  background-position: center !important; background-repeat: no-repeat !important;
+}
+html[data-fsb="wide"] [data-fsb-board] .hint {
+  padding: 0 !important; border-radius: 0 !important; background-clip: border-box !important;
+  clip-path: ellipse(calc(17% / var(--fsb-k)) 17% at 50% 50%);
+}
+
+/* Hide the rest of the page. */
+html[data-fsb] :is(.board-layout-nav, .board-layout-sidebar, .board-layout-ad, .board-layout-controls,
+  .board-layout-evaluation, .board-layout-player, #mobile-top-section, .nav-component, #sb) { visibility: hidden !important; }
+
+/* Chess.com's own pop-ups (like the end screen): centre them on the big board. */
+html[data-fsb] .board-modal-container-container {
+  position: fixed !important; top: 50% !important; left: 50% !important; right: auto !important; bottom: auto !important;
+  width: max-content !important; height: auto !important; margin: 0 !important; transform: translate(-50%, -50%) !important;
+}
+
+/* New Game / Game Review after a game: in the black space on the right. */
+#fsb-end { display: none; position: fixed; z-index: 92; gap: 10px; }
+html[data-fsb] #fsb-end.show {
+  display: flex; flex-direction: column; width: min(190px, var(--fsb-x) - 20px); top: 50%; transform: translateY(-50%);
+  left: calc(var(--fsb-x) + var(--fsb-s) + (var(--fsb-x) - min(190px, var(--fsb-x) - 20px)) / 2);
+}
+/* No room beside the board: along the bottom instead. */
+html[data-fsb][data-fsb-tight] #fsb-end.show {
+  flex-direction: row; width: auto; top: auto; bottom: 14px; left: 50%; transform: translateX(-50%);
+}
+#fsb-end button {
+  padding: 13px 16px; border: 0; border-radius: 8px; background: #3c3a37; color: #fff; cursor: pointer;
+  font: 700 16px/1.25 system-ui, sans-serif; box-shadow: 0 2px 8px rgba(0,0,0,.45);
+}
+#fsb-end button:hover { background: #4b4845; }
+#fsb-end #fsb-review { background: #81b64c; }
+#fsb-end #fsb-review:hover { background: #95c95f; }
+#fsb-end button:disabled { opacity: .5; cursor: default; }
+#fsb-end button[hidden] { display: none; }
+
+/* Resign: low in the black space, away from New Game so a stray click can't start one. */
+#fsb-resign {
+  display: none; position: fixed; z-index: 92; padding: 9px 12px; border: 0; border-radius: 8px; cursor: pointer;
+  background: #2b2a28; color: #cfcdca; font: 700 14px/1.25 system-ui, sans-serif; white-space: nowrap;
+}
+html[data-fsb] #fsb-resign.show {
+  display: block; bottom: 70px; width: min(190px, var(--fsb-x) - 20px);
+  left: calc(var(--fsb-x) + var(--fsb-s) + (var(--fsb-x) - min(190px, var(--fsb-x) - 20px)) / 2);
+}
+/* No room beside the board: just a small flag on the right edge. */
+html[data-fsb][data-fsb-tight] #fsb-resign.show {
+  left: auto; right: 0; bottom: auto; top: 50%; transform: translateY(-50%); width: auto; padding: 5px 7px;
+  border-radius: 6px 0 0 6px; opacity: .75;
+}
+html[data-fsb][data-fsb-tight] #fsb-resign:not(.sure) .fsb-word { display: none; }
+#fsb-resign:hover { background: #3c3a37; color: #fff; }
+#fsb-resign.sure { background: #d3392f !important; color: #fff; opacity: 1 !important; }
+#fsb-resign:disabled { opacity: .4; cursor: default; }
+
+#fsb-btn {
+  position: fixed; right: 16px; bottom: 16px; z-index: 80; padding: 10px 14px; border: 0; border-radius: 8px;
+  background: #81b64c; color: #fff; font: 700 14px/1.2 system-ui, sans-serif; cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,.4);
+}
+#fsb-btn:hover { background: #95c95f; }
+#fsb-btn[hidden], html[data-fsb] #fsb-btn { display: none !important; }
+
+/* Clocks (Shift+C changes the size): opponent in the top right corner, you in the bottom right corner. */
+.fsb-clock {
+  display: none; position: fixed; right: 3px; z-index: 91; padding: 2px 5px; border-radius: 4px;
+  font: 700 var(--fsb-clock, 18px)/1.2 system-ui, sans-serif; font-variant-numeric: tabular-nums; text-align: center; white-space: nowrap;
+  color: #fff; background: #1e1c19; box-shadow: 0 0 0 1px rgba(255,255,255,.55); pointer-events: none;
+}
+html[data-fsb] .fsb-clock.has { display: block; }
+.fsb-clock.turn { color: #111; background: #fff; box-shadow: 0 0 0 2px #81b64c; }
+#fsb-clock-top { top: 3px; }
+#fsb-clock-bottom { bottom: 4vh; } /* just above the "h" on the board */
+/* In square mode they sit beside the board instead of on it. */
+html[data-fsb="square"] .fsb-clock { right: auto; left: calc(var(--fsb-x) + var(--fsb-s) + 6px); }
+html[data-fsb="square"] #fsb-clock-bottom { bottom: 3px; }
+
+#fsb-tip {
+  position: fixed; left: 50%; top: 50%; transform: translate(-50%,-50%); z-index: 92; padding: 12px 18px;
+  border-radius: 10px; background: rgba(20,19,17,.88); color: #fff; font: 600 16px/1.4 system-ui, sans-serif;
+  pointer-events: none; opacity: 0; transition: opacity .3s;
+}
+#fsb-tip.show { opacity: 1; }
+html:not([data-fsb]) #fsb-tip { display: none; }
